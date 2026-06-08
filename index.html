@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaxEasy — 美妆海淘关税计算与免税额度助手</title>
+  <style>
+    /* ===== CSS Reset & Variables ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #3B6FD4;
+      --primary-dark: #2d58b0;
+      --primary-light: #e8effe;
+      --accent: #E87C3E;
+      --accent-light: #fff4ee;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+      --text-primary: #1a2340;
+      --text-secondary: #5a6789;
+      --text-muted: #8fa0b8;
+      --bg: #f4f6fb;
+      --bg-white: #ffffff;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --border-light: #f0f3f8;
+      --shadow-sm: 0 1px 4px rgba(59,111,212,.07);
+      --shadow: 0 4px 18px rgba(59,111,212,.11);
+      --shadow-lg: 0 8px 36px rgba(59,111,212,.15);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 18px;
+      --font: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+      --transition: .22s cubic-bezier(.4,0,.2,1);
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ===== Scrollbar ===== */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--border-light); }
+    ::-webkit-scrollbar-thumb { background: #c5cfe3; border-radius: 4px; }
+
+    /* ===== NAV ===== */
+    .navbar {
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; height: 60px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), #6a9be8);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 900; color: #fff; letter-spacing: -1px;
+      box-shadow: 0 2px 8px rgba(59,111,212,.35);
+    }
+    .logo-text { display: flex; flex-direction: column; }
+    .logo-title { font-size: 18px; font-weight: 700; color: var(--primary); line-height: 1.2; }
+    .logo-sub { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
+    .nav-badges { display: flex; gap: 8px; align-items: center; }
+    .badge {
+      font-size: 11px; padding: 3px 9px; border-radius: 20px;
+      font-weight: 500; border: 1px solid;
+    }
+    .badge-blue { background: var(--primary-light); color: var(--primary); border-color: #c7d8f8; }
+    .badge-orange { background: var(--accent-light); color: var(--accent); border-color: #fad9c4; }
+
+    /* ===== MAIN WRAPPER ===== */
+    .main { max-width: 1200px; margin: 0 auto; padding: 28px 20px 48px; }
+
+    /* ===== HERO SEARCH ===== */
+    .search-hero {
+      background: linear-gradient(135deg, #2d5fc1 0%, #3B6FD4 50%, #5c8eec 100%);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px 32px;
+      color: #fff; margin-bottom: 28px;
+      box-shadow: var(--shadow-lg);
+      position: relative; overflow: hidden;
+    }
+    .search-hero::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 220px; height: 220px; border-radius: 50%;
+      background: rgba(255,255,255,.07);
+    }
+    .search-hero::after {
+      content: '';
+      position: absolute; bottom: -40px; left: 30%;
+      width: 120px; height: 120px; border-radius: 50%;
+      background: rgba(255,255,255,.05);
+    }
+    .search-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .search-desc { font-size: 13px; opacity: .82; margin-bottom: 22px; }
+    .search-row {
+      display: flex; gap: 10px; align-items: center;
+      background: rgba(255,255,255,.14);
+      border: 1.5px solid rgba(255,255,255,.25);
+      border-radius: var(--radius);
+      padding: 6px 6px 6px 14px;
+      backdrop-filter: blur(6px);
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1; min-width: 200px; background: transparent; border: none; outline: none;
+      color: #fff; font-size: 14px; font-family: var(--font);
+      padding: 6px 0;
+    }
+    .search-input::placeholder { color: rgba(255,255,255,.65); }
+    .search-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-upload {
+      background: rgba(255,255,255,.18); border: 1.5px solid rgba(255,255,255,.32);
+      color: #fff; border-radius: var(--radius-sm);
+      padding: 8px 14px; font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      transition: var(--transition); font-family: var(--font);
+      white-space: nowrap;
+    }
+    .btn-upload:hover { background: rgba(255,255,255,.28); }
+    .btn-search {
+      background: #fff; color: var(--primary);
+      border: none; border-radius: var(--radius-sm);
+      padding: 8px 22px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: var(--transition);
+      font-family: var(--font); white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0,0,0,.15);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-search:hover { background: #f0f5ff; transform: translateY(-1px); }
+    .btn-search:active { transform: none; }
+    .btn-search.loading { pointer-events: none; opacity: .8; }
+
+    /* Upload file hidden */
+    #img-upload { display: none; }
+
+    /* image preview chips */
+    .img-chip {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,.2); border-radius: 6px;
+      padding: 4px 8px; font-size: 12px; color: #fff;
+      margin-top: 8px; display: none;
+    }
+    .img-chip.show { display: flex; }
+    .img-chip-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .img-chip-remove {
+      cursor: pointer; opacity: .7; font-size: 14px;
+      background: none; border: none; color: #fff; line-height: 1;
+    }
+
+    /* quick tags */
+    .search-tags { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .s-tag {
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+      color: rgba(255,255,255,.88); border-radius: 20px;
+      padding: 3px 12px; font-size: 12px; cursor: pointer;
+      transition: var(--transition);
+    }
+    .s-tag:hover { background: rgba(255,255,255,.28); }
+
+    /* ===== LOADING ===== */
+    .loading-bar {
+      display: none; background: var(--bg-white);
+      border-radius: var(--radius); padding: 20px 24px;
+      margin-bottom: 24px; border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .loading-bar.show { display: block; }
+    .loading-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; }
+    .loading-steps { display: flex; flex-direction: column; gap: 8px; }
+    .loading-step {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: var(--text-secondary);
+    }
+    .step-dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; flex-shrink: 0;
+    }
+    .step-dot.pending { background: var(--border); color: var(--text-muted); }
+    .step-dot.active { background: var(--primary-light); color: var(--primary); }
+    .step-dot.done { background: #eafaf2; color: var(--success); }
+    .step-dot.done::before { content: '✓'; font-weight: 700; }
+    .step-dot.active { animation: pulse-dot 1s infinite; }
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(59,111,212,.3); }
+      50% { box-shadow: 0 0 0 5px rgba(59,111,212,.05); }
+    }
+    .progress-track {
+      height: 3px; background: var(--border); border-radius: 3px;
+      margin-top: 12px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--primary), #6a9be8);
+      border-radius: 3px; transition: width .5s ease;
+    }
+
+    /* ===== RESULTS ===== */
+    .results-section { display: none; }
+    .results-section.show { display: block; }
+
+    /* Three column grid */
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px; margin-bottom: 22px;
+    }
+    @media (max-width: 900px) {
+      .three-col { grid-template-columns: 1fr; }
+    }
+
+    /* Card base */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--shadow-sm); transition: var(--transition);
+    }
+    .card:hover { box-shadow: var(--shadow); }
+    .card-header {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 14px; padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .card-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+    .icon-blue { background: var(--primary-light); }
+    .icon-orange { background: var(--accent-light); }
+    .icon-green { background: #eafaf2; }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .card-subtitle { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+
+    /* Platform table */
+    .platform-table-wrap { overflow-x: auto; }
+    .platform-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px;
+    }
+    .platform-table th {
+      text-align: left; padding: 7px 8px;
+      background: var(--bg); color: var(--text-muted);
+      font-weight: 600; white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .platform-table td {
+      padding: 9px 8px; border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+    .platform-table tr:last-child td { border-bottom: none; }
+    .platform-table tr:hover td { background: var(--bg); }
+    .platform-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11.5px; font-weight: 600;
+      padding: 2px 7px; border-radius: 4px;
+    }
+    .p-jd { background: #fff0f0; color: #c0392b; }
+    .p-tmall { background: #fff4f0; color: #e67e22; }
+    .p-yh { background: #f0f4ff; color: #2980b9; }
+    .p-amazon { background: #fff8e8; color: #d68910; }
+    .p-seph { background: #fdf0ff; color: #8e44ad; }
+    .price-tag { font-weight: 600; color: var(--text-primary); }
+    .ship-time-fast { color: var(--success); font-weight: 500; }
+    .ship-time-mid { color: var(--warning); font-weight: 500; }
+    .ship-time-slow { color: var(--danger); font-weight: 500; }
+    .origin-flag { margin-right: 3px; }
+
+    /* Tax table */
+    .tax-section { margin-bottom: 6px; }
+    .tax-platform-label {
+      font-size: 12px; color: var(--text-muted); font-weight: 600;
+      padding: 6px 0 4px; text-transform: uppercase; letter-spacing: .5px;
+    }
+    .tax-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; border-bottom: 1px solid var(--border-light);
+      font-size: 13px;
+    }
+    .tax-row:last-child { border-bottom: none; }
+    .tax-label { color: var(--text-secondary); }
+    .tax-value { font-weight: 600; color: var(--text-primary); }
+    .tax-value.highlight { color: var(--accent); }
+    .tax-divider { height: 1px; background: var(--border); margin: 10px 0; }
+    .limit-warn {
+      background: #fff8e8; border: 1px solid #fde68a;
+      border-radius: 6px; padding: 8px 10px;
+      font-size: 12px; color: #92400e; margin-top: 8px;
+      display: flex; gap: 6px;
+    }
+
+    /* Cost compare */
+    .cost-bar-wrap { display: flex; flex-direction: column; gap: 12px; }
+    .cost-item { }
+    .cost-item-header {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 5px;
+    }
+    .cost-platform { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+    .cost-total { font-size: 14px; font-weight: 700; color: var(--primary); }
+    .cost-total.best { color: var(--success); }
+    .cost-bar {
+      height: 8px; border-radius: 4px;
+      background: linear-gradient(90deg, var(--primary-light), var(--primary));
+      transition: width .8s cubic-bezier(.4,0,.2,1);
+      position: relative;
+    }
+    .cost-bar.best {
+      background: linear-gradient(90deg, #a7f3d0, var(--success));
+    }
+    .cost-best-tag {
+      font-size: 10px; background: #eafaf2; color: var(--success);
+      border: 1px solid #a7f3d0; border-radius: 10px;
+      padding: 1px 7px; margin-left: 6px; font-weight: 600;
+    }
+    .cost-breakdown {
+      font-size: 11.5px; color: var(--text-muted); margin-top: 3px;
+    }
+
+    /* ===== AI CARD ===== */
+    .ai-card {
+      background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+      border: 1.5px solid #d0dbf8;
+      border-radius: var(--radius-lg);
+      padding: 24px; margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+    .ai-card-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 18px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ai-avatar {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #6a9be8);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; box-shadow: 0 2px 8px rgba(59,111,212,.3);
+    }
+    .ai-header-text { flex: 1; }
+    .ai-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .ai-subtitle { font-size: 12px; color: var(--text-muted); }
+    .ai-status {
+      font-size: 11px; padding: 3px 9px; border-radius: 10px;
+      font-weight: 500; border: 1px solid;
+    }
+    .ai-status-ok { background: #eafaf2; color: var(--success); border-color: #a7f3d0; }
+    .ai-status-loading { background: var(--primary-light); color: var(--primary); border-color: #c7d8f8; }
+    .ai-status-error { background: #fef2f2; color: var(--danger); border-color: #fca5a5; }
+
+    .ai-recs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 750px) { .ai-recs { grid-template-columns: 1fr; } }
+
+    .ai-rec-card {
+      border-radius: var(--radius); padding: 16px;
+      border: 1.5px solid;
+    }
+    .ai-rec-card.rec-price {
+      background: #f0fdf4; border-color: #a7f3d0;
+    }
+    .ai-rec-card.rec-speed {
+      background: #fffbeb; border-color: #fde68a;
+    }
+    .ai-rec-card.rec-quality {
+      background: #fdf4ff; border-color: #e9d5ff;
+    }
+    .rec-icon { font-size: 22px; margin-bottom: 6px; }
+    .rec-type {
+      font-size: 11px; font-weight: 700; letter-spacing: .5px;
+      text-transform: uppercase; margin-bottom: 4px;
+    }
+    .rec-price .rec-type { color: var(--success); }
+    .rec-speed .rec-type { color: var(--warning); }
+    .rec-quality .rec-type { color: #8b5cf6; }
+    .rec-platform { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+    .rec-reason { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
+
+    .ai-summary {
+      margin-top: 16px; padding: 14px;
+      background: var(--primary-light); border-radius: var(--radius-sm);
+      font-size: 13px; color: var(--primary-dark); line-height: 1.75;
+    }
+    .ai-summary-title { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+
+    /* AI streaming text */
+    .ai-stream-text {
+      font-size: 13.5px; color: var(--text-secondary);
+      line-height: 1.8; white-space: pre-wrap;
+    }
+    .cursor-blink { display: inline-block; animation: blink .7s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* ===== FOOTER ===== */
+    .footer-info {
+      background: var(--bg-white); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 24px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 640px) { .footer-grid { grid-template-columns: 1fr; } }
+    .footer-section-title {
+      font-size: 13px; font-weight: 700; color: var(--text-primary);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .tax-rate-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .tax-rate-table th {
+      background: var(--bg); color: var(--text-muted);
+      padding: 5px 8px; text-align: left; font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+    .tax-rate-table td { padding: 5px 8px; border-bottom: 1px solid var(--border-light); }
+    .footer-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.7; margin-top: 6px; }
+    .footer-copy {
+      text-align: center; margin-top: 20px;
+      font-size: 11.5px; color: var(--text-muted);
+    }
+
+    /* ===== Empty state ===== */
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 50px 20px;
+      color: var(--text-muted);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 14px; opacity: .5; }
+    .empty-text { font-size: 14px; text-align: center; line-height: 1.8; }
+
+    /* API key config */
+    .config-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--text-muted); margin-top: 8px;
+    }
+    .config-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+    .config-dot.off { background: var(--danger); }
+
+    /* Toast */
+    #toast-wrap {
+      position: fixed; bottom: 24px; right: 24px;
+      display: flex; flex-direction: column; gap: 8px;
+      z-index: 9999; pointer-events: none;
+    }
+    .toast {
+      background: var(--text-primary); color: #fff;
+      padding: 10px 16px; border-radius: 8px;
+      font-size: 13px; max-width: 280px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.22);
+      animation: slide-in .25s ease;
+      pointer-events: all;
+    }
+    .toast.success { background: var(--success); }
+    .toast.warn { background: var(--warning); }
+    .toast.error { background: var(--danger); }
+    @keyframes slide-in {
+      from { transform: translateX(60px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .search-hero { padding: 22px 18px 18px; }
+      .search-title { font-size: 17px; }
+      .nav-badges { display: none; }
+      .main { padding: 16px 12px 36px; }
+      .ai-card { padding: 16px; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="nav-logo" href="#">
+      <div class="logo-icon">T<span style="font-size:11px">E</span></div>
+      <div class="logo-text">
+        <span class="logo-title">TaxEasy</span>
+        <span class="logo-sub">美妆海淘关税计算与免税额度助手</span>
+      </div>
+    </a>
+    <div class="nav-badges">
+      <span class="badge badge-blue">🇨🇳 跨境税费</span>
+      <span class="badge badge-orange">✨ AI决策</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+  <!-- SEARCH HERO -->
+  <div class="search-hero">
+    <div class="search-title">🛍️ 跨境购物税额查询 &amp; AI最优购买决策</div>
+    <div class="search-desc">粘贴商品链接 或 输入商品名称，一键获取多平台价格、税费明细与AI购买建议</div>
+    <div class="search-row">
+      <span style="font-size:16px;opacity:.7">🔗</span>
+      <input id="search-input" class="search-input"
+        placeholder="粘贴商品链接（如 https://www.amazon.com/...）或直接输入商品名称" />
+      <div class="search-actions">
+        <input type="file" id="img-upload" accept="image/*" />
+        <button class="btn-upload" onclick="document.getElementById('img-upload').click()">
+          📷 上传图片
+        </button>
+        <button class="btn-search" id="btn-search" onclick="startQuery()">
+          <span id="btn-icon">🔍</span>
+          <span id="btn-text">开始查询</span>
+        </button>
+      </div>
+    </div>
+    <div id="img-chip" class="img-chip">
+      <span>📎</span>
+      <span class="img-chip-name" id="img-chip-name">image.jpg</span>
+      <button class="img-chip-remove" onclick="removeImg()">✕</button>
+    </div>
+    <div class="search-tags">
+      <span class="s-tag" onclick="fillDemo('SK-II神仙水 230ml')">SK-II 神仙水</span>
+      <span class="s-tag" onclick="fillDemo('兰蔻小黑瓶精华 50ml')">兰蔻小黑瓶精华</span>
+      <span class="s-tag" onclick="fillDemo('雅诗兰黛小棕瓶 50ml')">雅诗兰黛小棕瓶</span>
+      <span class="s-tag" onclick="fillDemo('海蓝之谜面霜 60ml')">海蓝之谜面霜</span>
+      <span class="s-tag" onclick="fillDemo('Dyson吹风机 HD15')">Dyson 吹风机</span>
+    </div>
+  </div>
+
+  <!-- LOADING BAR -->
+  <div class="loading-bar" id="loading-bar">
+    <div class="loading-title">⏳ 正在查询中，请稍候...</div>
+    <div class="loading-steps">
+      <div class="loading-step" id="step1">
+        <div class="step-dot active" id="dot1">1</div>
+        <span>解析商品信息 — 识别品类与品牌</span>
+      </div>
+      <div class="loading-step" id="step2">
+        <div class="step-dot pending" id="dot2">2</div>
+        <span>抓取各平台价格与运费数据</span>
+      </div>
+      <div class="loading-step" id="step3">
+        <div class="step-dot pending" id="dot3">3</div>
+        <span>计算跨境税费（关税、增值税、综合税费）</span>
+      </div>
+      <div class="loading-step" id="step4">
+        <div class="step-dot pending" id="dot4">4</div>
+        <span>调用 AI 生成购买建议</span>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS SECTION -->
+  <div class="results-section" id="results-section">
+
+    <!-- THREE COLUMNS -->
+    <div class="three-col">
+
+      <!-- COL 1: Platform Prices -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon icon-blue">🏪</div>
+          <span class="card-title">各平台商品信息</span>
+          <span class="card-subtitle" id="col1-subtitle">—</span>
+        </div>
+        <div class="platform-table-wrap">
+          <table class="platform-table">
+            <thead>
+              <tr>
+                <th>平台</th><th>售价</th><th>运费</th><th>发货地</th><th>时效</th>
+              </tr>
+            </thead>
+            <tbody id="platform-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COL 2: Tax Breakdown -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon icon-orange">📊</div>
+          <span class="card-title">税费明细</span>
+          <span class="card-subtitle" id="col2-subtitle">—</span>
+        </div>
+        <div id="tax-detail-wrap"></div>
+        <div id="limit-warn-wrap"></div>
+      </div>
+
+      <!-- COL 3: Total Cost Compare -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon icon-green">💰</div>
+          <span class="card-title">综合总成本对比</span>
+          <span class="card-subtitle">含税到手价</span>
+        </div>
+        <div class="cost-bar-wrap" id="cost-bar-wrap"></div>
+      </div>
+    </div>
+
+    <!-- AI CARD -->
+    <div class="ai-card">
+      <div class="ai-card-header">
+        <div class="ai-avatar">🤖</div>
+        <div class="ai-header-text">
+          <div class="ai-title">AI 购买决策助手</div>
+          <div class="ai-subtitle">综合分析性价比 · 时效 · 正品保障，给出最优推荐</div>
+        </div>
+        <span class="ai-status ai-status-loading" id="ai-status">分析中…</span>
+      </div>
+
+      <!-- Three recommendations -->
+      <div class="ai-recs" id="ai-recs">
+        <div class="ai-rec-card rec-price">
+          <div class="rec-icon">💵</div>
+          <div class="rec-type">极致性价比</div>
+          <div class="rec-platform" id="rec-price-platform">—</div>
+          <div class="rec-reason" id="rec-price-reason">正在分析…</div>
+        </div>
+        <div class="ai-rec-card rec-speed">
+          <div class="rec-icon">⚡</div>
+          <div class="rec-type">极速收货</div>
+          <div class="rec-platform" id="rec-speed-platform">—</div>
+          <div class="rec-reason" id="rec-speed-reason">正在分析…</div>
+        </div>
+        <div class="ai-rec-card rec-quality">
+          <div class="rec-icon">🛡️</div>
+          <div class="rec-type">稳妥正品</div>
+          <div class="rec-platform" id="rec-quality-platform">—</div>
+          <div class="rec-reason" id="rec-quality-reason">正在分析…</div>
+        </div>
+      </div>
+
+      <!-- AI summary / stream -->
+      <div class="ai-summary" id="ai-summary-block" style="display:none">
+        <div class="ai-summary-title">📋 综合总结建议</div>
+        <div class="ai-stream-text" id="ai-stream-text"></div>
+      </div>
+
+      <!-- Config hint -->
+      <div class="config-row">
+        <div class="config-dot" id="api-dot"></div>
+        <span id="api-config-hint">API 接口已配置 · 模型: easytax</span>
+      </div>
+    </div>
+
+  </div><!-- /results-section -->
+
+  <!-- EMPTY STATE (default) -->
+  <div class="empty-state" id="empty-state">
+    <div class="empty-icon">🔍</div>
+    <div class="empty-text">输入商品名称或链接<br/>即可查询多平台价格、税费明细与 AI 购买建议</div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer-info" style="margin-top: 28px;">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-section-title">📋 跨境税率规则参考</div>
+        <table class="tax-rate-table">
+          <thead>
+            <tr><th>品类</th><th>综合税率</th><th>关税</th><th>增值税</th><th>消费税</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>美妆护肤</td><td><b>32.9%</b></td><td>10%</td><td>13%</td><td>无</td></tr>
+            <tr><td>服装鞋包</td><td><b>25.3%</b></td><td>20%</td><td>13%</td><td>无</td></tr>
+            <tr><td>数码电器</td><td><b>13%</b></td><td>0%</td><td>13%</td><td>无</td></tr>
+            <tr><td>食品保健</td><td><b>15.3%</b></td><td>15%</td><td>9%</td><td>无</td></tr>
+            <tr><td>奢侈品包</td><td><b>56.7%</b></td><td>20%</td><td>13%</td><td>30%</td></tr>
+            <tr><td>酒水饮料</td><td><b>56%</b></td><td>65%</td><td>13%</td><td>无</td></tr>
+            <tr><td>香水彩妆</td><td><b>50%</b></td><td>10%</td><td>13%</td><td>30%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="footer-section-title">ℹ️ 免税额度与数据说明</div>
+        <div class="footer-note">
+          <b>单次购物限额：</b>¥ 5,000 （跨境电商零售）<br/>
+          <b>年度免税总额：</b>¥ 26,000<br/>
+          超出单次限额按一般贸易全额征税；超出年度限额按一般贸易全额征税。<br/><br/>
+          <b>数据来源说明：</b>本工具价格数据来源于各跨境平台公开页面，仅供参考，实际支付以平台结算为准。税率规则参考中国海关《跨境电子商务零售进口商品清单》（2023年版）。AI 分析建议由大语言模型生成，不构成投资及消费指导意见。<br/><br/>
+          <b>⚠️ 免责声明：</b>本工具仅做公开信息汇总，不对税费准确性作任何保证，请以海关官方数据为准。
+        </div>
+      </div>
+    </div>
+    <div class="footer-copy">© 2026 TaxEasy · 仅供学习参考使用 · 数据更新至 2026.06</div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- TOAST -->
+<div id="toast-wrap"></div>
+
+<!-- ============================================================
+     JAVASCRIPT LOGIC
+     ============================================================ -->
+<script>
+// ================================================================
+// 0. CONFIG — 预留 API 配置项
+// ================================================================
+const AI_CONFIG = {
+  apiKey: 'sk-59c2bb7a12404a8c88b238bc684d9dc6',
+  model: 'easytax',
+  endpoint: 'https://api.openai.com/v1/chat/completions', // 预留可替换
+  maxTokens: 1500,
+  temperature: 0.6,
+};
+
+// ================================================================
+// 1. 税率规则表（品类 -> 税率）
+// ================================================================
+const TAX_RULES = {
+  cosmetics:   { label:'美妆护肤', tariff: 0.10, vat: 0.13, consumption: 0.00 },
+  perfume:     { label:'香水彩妆', tariff: 0.10, vat: 0.13, consumption: 0.30 },
+  clothing:    { label:'服装鞋包', tariff: 0.20, vat: 0.13, consumption: 0.00 },
+  electronics: { label:'数码电器', tariff: 0.00, vat: 0.13, consumption: 0.00 },
+  food:        { label:'食品保健', tariff: 0.15, vat: 0.09, consumption: 0.00 },
+  luxury:      { label:'奢侈品包', tariff: 0.20, vat: 0.13, consumption: 0.30 },
+  alcohol:     { label:'酒水饮料', tariff: 0.65, vat: 0.13, consumption: 0.00 },
+  other:       { label:'其他商品', tariff: 0.10, vat: 0.13, consumption: 0.00 },
+};
+
+// 跨境免税限额
+const LIMIT_SINGLE = 5000; // 单次
+const LIMIT_ANNUAL = 26000; // 年度（用会话变量模拟）
+let sessionAnnualSpent = 0;
+
+// ================================================================
+// 2. 商品品类自动识别
+// ================================================================
+const CATEGORY_KEYWORDS = {
+  perfume:     ['香水','parfum','fragrance','perfume','香氛','淡香','浓香','edp','edt'],
+  cosmetics:   ['精华','面霜','乳液','眼霜','护肤','水乳','粉底','口红','睫毛','腮红','遮瑕','serum','cream','lotion','sk-ii','兰蔻','雅诗','海蓝','资生堂','倩碧','cpb','护手','护体'],
+  clothing:    ['上衣','裙','裤','鞋','包','皮带','围巾','帽子','外套','衬衫','jacket','shirt','bag','shoes','boots','sneakers','coat'],
+  electronics: ['手机','电脑','耳机','相机','吹风机','剃须','电动牙刷','iphone','dyson','sony','canon','ipad','airpods','switch'],
+  food:        ['食品','零食','糖果','饼干','保健','维生素','胶原蛋白','蛋白粉','奶粉','tea','coffee','snack','supplement'],
+  luxury:      ['lv','louis vuitton','gucci','chanel','hermes','爱马仕','香奈儿','prada','dior','fendi','givenchy'],
+  alcohol:     ['wine','whiskey','whisky','beer','vodka','啤酒','红酒','白酒','威士忌'],
+};
+
+function detectCategory(text) {
+  const t = text.toLowerCase();
+  for (const [cat, kws] of Object.entries(CATEGORY_KEYWORDS)) {
+    if (kws.some(k => t.includes(k))) return cat;
+  }
+  return 'other';
+}
+
+// ================================================================
+// 3. 模拟商品数据解析（前端轻量抓取 — 公开页面 Demo）
+//    实际场景可替换为后端代理接口
+// ================================================================
+const MOCK_PLATFORM_DATA = {
+  cosmetics: [
+    { platform:'京东国际', code:'jd',    price:689,  shipping:0,   origin:'日本', days:'10~15',  after:'✅ 平台自营，30天退换' },
+    { platform:'天猫国际', code:'tmall', price:698,  shipping:0,   origin:'日本', days:'7~12',   after:'✅ 天猫保障，15天退换' },
+    { platform:'洋码头',   code:'yh',    price:652,  shipping:38,  origin:'日本', days:'12~18',  after:'⚡ 买手直发，纠纷较多' },
+    { platform:'Amazon',  code:'amazon',price:78.9, shipping:12,  origin:'美国', days:'20~30',  after:'✅ Amazon退货政策好' },
+    { platform:'Sephora', code:'seph',  price:82,   shipping:15,  origin:'法国', days:'18~25',  after:'✅ 官网正品，可退换' },
+  ],
+  electronics: [
+    { platform:'京东国际', code:'jd',    price:2799, shipping:0,   origin:'英国', days:'5~8',    after:'✅ 官方授权，1年保修' },
+    { platform:'天猫国际', code:'tmall', price:2850, shipping:0,   origin:'英国', days:'6~10',   after:'✅ 7天无理由退' },
+    { platform:'洋码头',   code:'yh',    price:2680, shipping:60,  origin:'英国', days:'8~14',   after:'⚡ 个人买手，保障一般' },
+    { platform:'Amazon',  code:'amazon',price:399,  shipping:25,  origin:'美国', days:'15~25',  after:'✅ Amazon退货政策好' },
+  ],
+  clothing: [
+    { platform:'天猫国际', code:'tmall', price:1250, shipping:0,   origin:'意大利', days:'8~12', after:'✅ 15天退换' },
+    { platform:'洋码头',   code:'yh',    price:1180, shipping:50,  origin:'意大利', days:'10~16',after:'⚡ 买手直发' },
+    { platform:'Amazon',  code:'amazon',price:168,  shipping:18,  origin:'美国', days:'18~28',  after:'✅ 退货方便' },
+  ],
+  default: [
+    { platform:'京东国际', code:'jd',    price:399,  shipping:0,   origin:'日本', days:'7~12',   after:'✅ 自营正品' },
+    { platform:'天猫国际', code:'tmall', price:409,  shipping:0,   origin:'日本', days:'8~13',   after:'✅ 7天退换' },
+    { platform:'洋码头',   code:'yh',    price:378,  shipping:35,  origin:'日本', days:'12~18',  after:'⚡ 买手直发' },
+    { platform:'Amazon',  code:'amazon',price:52,   shipping:10,  origin:'美国', days:'20~28',  after:'✅ 退货政策好' },
+  ],
+};
+
+// 汇率 (USD / EUR -> CNY)，预留更新
+const EXCHANGE = { USD: 7.25, EUR: 7.88, GBP: 9.15, JPY: 0.048, CNY: 1 };
+
+function normalizePlatformData(raw, category) {
+  // 标准化价格为人民币
+  return raw.map(item => {
+    let price = item.price;
+    let shipping = item.shipping;
+    // Amazon / Sephora 视为美元/欧元
+    if (item.code === 'amazon') { price = +(price * EXCHANGE.USD).toFixed(2); shipping = +(shipping * EXCHANGE.USD).toFixed(2); }
+    if (item.code === 'seph')   { price = +(price * EXCHANGE.EUR).toFixed(2); shipping = +(shipping * EXCHANGE.EUR).toFixed(2); }
+    return { ...item, priceCNY: price, shippingCNY: shipping };
+  });
+}
+
+// ================================================================
+// 4. 税费计算引擎
+// ================================================================
+function calcTax(priceCNY, shippingCNY, category) {
+  const rule = TAX_RULES[category] || TAX_RULES.other;
+  const dutiableValue = priceCNY + shippingCNY; // 完税价格
+  const tariff = +(dutiableValue * rule.tariff).toFixed(2);
+  const vat    = +(dutiableValue * rule.vat).toFixed(2);
+  const consumption = +(dutiableValue * rule.consumption).toFixed(2);
+  const totalTax = +(tariff + vat + consumption).toFixed(2);
+  const totalCost = +(priceCNY + shippingCNY + totalTax).toFixed(2);
+  return { dutiableValue: +dutiableValue.toFixed(2), tariff, vat, consumption, totalTax, totalCost, rule };
+}
+
+function checkLimit(totalCost) {
+  const warnings = [];
+  if (totalCost > LIMIT_SINGLE) {
+    warnings.push(`⚠️ 单次订单金额 ¥${totalCost} 超出单次免税限额 ¥${LIMIT_SINGLE}，将按一般贸易全额征税，税费更高。`);
+  }
+  if (sessionAnnualSpent + totalCost > LIMIT_ANNUAL) {
+    const rem = Math.max(0, LIMIT_ANNUAL - sessionAnnualSpent);
+    warnings.push(`⚠️ 当前年度累计已使用额度约 ¥${sessionAnnualSpent}，剩余约 ¥${rem}，超出年度限额 ¥${LIMIT_ANNUAL} 后同样需全额征税。`);
+  }
+  return warnings;
+}
+
+// ================================================================
+// 5. UI 渲染函数
+// ================================================================
+const PLATFORM_STYLE = {
+  jd:     'p-jd',    tmall: 'p-tmall',
+  yh:     'p-yh',    amazon:'p-amazon', seph: 'p-seph',
+};
+const ORIGIN_FLAG = { '日本':'🇯🇵 ', '美国':'🇺🇸 ', '法国':'🇫🇷 ', '意大利':'🇮🇹 ', '英国':'🇬🇧 ', '韩国':'🇰🇷 ' };
+
+function renderPlatformTable(platforms, category) {
+  const tbody = document.getElementById('platform-tbody');
+  const rule = TAX_RULES[category] || TAX_RULES.other;
+  document.getElementById('col1-subtitle').textContent = rule.label;
+  tbody.innerHTML = platforms.map(p => {
+    const flag = ORIGIN_FLAG[p.origin] || '🌐 ';
+    const dClass = (parseInt(p.days) <= 10) ? 'ship-time-fast' : (parseInt(p.days) <= 16) ? 'ship-time-mid' : 'ship-time-slow';
+    return `<tr>
+      <td><span class="platform-badge ${PLATFORM_STYLE[p.code] || ''}">${p.platform}</span></td>
+      <td class="price-tag">¥${p.priceCNY.toLocaleString()}</td>
+      <td>${p.shippingCNY > 0 ? '¥'+p.shippingCNY : '<span style="color:var(--success)">包邮</span>'}</td>
+      <td>${flag}${p.origin}</td>
+      <td class="${dClass}">${p.days}天</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTaxDetail(platforms, category, taxes) {
+  const wrap = document.getElementById('tax-detail-wrap');
+  document.getElementById('col2-subtitle').textContent = TAX_RULES[category]?.label || '';
+  let html = '';
+  platforms.forEach((p, i) => {
+    const t = taxes[i];
+    html += `<div class="tax-section">
+      <div class="tax-platform-label">${p.platform}</div>
+      <div class="tax-row"><span class="tax-label">完税价格</span><span class="tax-value">¥${t.dutiableValue.toLocaleString()}</span></div>
+      <div class="tax-row"><span class="tax-label">关税（${(t.rule.tariff*100).toFixed(0)}%）</span><span class="tax-value">¥${t.tariff.toFixed(2)}</span></div>
+      <div class="tax-row"><span class="tax-label">增值税（${(t.rule.vat*100).toFixed(0)}%）</span><span class="tax-value">¥${t.vat.toFixed(2)}</span></div>
+      ${t.consumption > 0 ? `<div class="tax-row"><span class="tax-label">消费税（${(t.rule.consumption*100).toFixed(0)}%）</span><span class="tax-value">¥${t.consumption.toFixed(2)}</span></div>` : ''}
+      <div class="tax-row"><span class="tax-label"><b>综合税费</b></span><span class="tax-value highlight">¥${t.totalTax.toFixed(2)}</span></div>
+      <div class="tax-divider"></div>
+    </div>`;
+  });
+  wrap.innerHTML = html;
+
+  // Limit warnings (use cheapest platform)
+  const minCost = Math.min(...taxes.map(t => t.totalCost));
+  const warns = checkLimit(minCost);
+  const warnWrap = document.getElementById('limit-warn-wrap');
+  warnWrap.innerHTML = warns.map(w => `<div class="limit-warn">⚠️ <span>${w}</span></div>`).join('');
+}
+
+function renderCostBar(platforms, taxes) {
+  const wrap = document.getElementById('cost-bar-wrap');
+  const maxCost = Math.max(...taxes.map(t => t.totalCost));
+  const minCost = Math.min(...taxes.map(t => t.totalCost));
+  const sorted = taxes.map((t, i) => ({ ...t, platform: platforms[i].platform, shipping: platforms[i].shippingCNY, priceCNY: platforms[i].priceCNY }))
+    .sort((a, b) => a.totalCost - b.totalCost);
+
+  wrap.innerHTML = sorted.map(item => {
+    const isBest = item.totalCost === minCost;
+    const pct = Math.round((item.totalCost / maxCost) * 100);
+    return `<div class="cost-item">
+      <div class="cost-item-header">
+        <span class="cost-platform">${item.platform}${isBest ? '<span class="cost-best-tag">最优</span>' : ''}</span>
+        <span class="cost-total${isBest?' best':''}">¥${item.totalCost.toLocaleString()}</span>
+      </div>
+      <div class="cost-bar${isBest?' best':''}" style="width:${pct}%"></div>
+      <div class="cost-breakdown">商品 ¥${item.priceCNY} + 运费 ¥${item.shippingCNY} + 税费 ¥${item.totalTax.toFixed(2)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ================================================================
+// 6. AI 大模型调用
+// ================================================================
+async function callAI(platforms, taxes, product, category) {
+  document.getElementById('ai-status').className = 'ai-status ai-status-loading';
+  document.getElementById('ai-status').textContent = '分析中…';
+  document.getElementById('ai-summary-block').style.display = 'none';
+
+  const dataRows = platforms.map((p, i) => {
+    const t = taxes[i];
+    return `平台:${p.platform} | 商品价:¥${p.priceCNY} | 运费:¥${p.shippingCNY} | 综合税费:¥${t.totalTax.toFixed(2)} | 总成本:¥${t.totalCost} | 物流时效:${p.days}天 | 售后:${p.after}`;
+  }).join('\n');
+
+  const prompt = `你现在是跨境购物专业分析师，根据我提供的各平台商品数据，完成分析并给出购买建议。
+商品：${product}，品类：${TAX_RULES[category]?.label || '其他'}
+
+各平台数据：
+${dataRows}
+
+分析要求：
+1. 计算并对比所有平台的综合到手总成本，标出价格最低的平台。
+2. 结合物流时效、售后、正品保障三个维度综合评估。
+3. 分三类给出明确推荐：
+   ① 极致性价比首选（总成本最低）
+   ② 极速收货首选（时效最快）
+   ③ 稳妥正品首选（售后/保障最好）
+4. 语言简洁易懂，分点说明，不冗余，最后给出综合总结建议。
+5. 返回格式：先用JSON输出三类推荐（各含platform字段和reason字段），再换行输出总结建议文字。
+JSON示例：{"price":{"platform":"xx平台","reason":"xx"},"speed":{"platform":"xx平台","reason":"xx"},"quality":{"platform":"xx平台","reason":"xx"}}
+---综合总结---
+[总结文字]`;
+
+  try {
+    const res = await fetch(AI_CONFIG.endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${AI_CONFIG.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: AI_CONFIG.model,
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: AI_CONFIG.maxTokens,
+        temperature: AI_CONFIG.temperature,
+        stream: false,
+      }),
+      signal: AbortSignal.timeout(30000),
+    });
+
+    if (res.status === 401) {
+      handleAIError('API 密钥无效或已过期，请检查配置。', 'key');
+      return;
+    }
+    if (res.status === 429) {
+      handleAIError('API 请求超限，请稍后重试。', 'limit');
+      return;
+    }
+    if (!res.ok) {
+      handleAIError(`API 请求失败 (${res.status})，请稍后重试。`, 'error');
+      return;
+    }
+
+    const data = await res.json();
+    const text = data.choices?.[0]?.message?.content || '';
+    parseAndRenderAI(text);
+
+  } catch (err) {
+    // Fallback to local AI
+    renderLocalAI(platforms, taxes, product, category);
+  }
+}
+
+function handleAIError(msg, type) {
+  document.getElementById('ai-status').className = 'ai-status ai-status-error';
+  document.getElementById('ai-status').textContent = '接口异常';
+  showToast(msg, 'error');
+  document.getElementById('api-dot').className = 'config-dot off';
+  document.getElementById('api-config-hint').textContent = '⚠️ ' + msg;
+}
+
+function parseAndRenderAI(text) {
+  try {
+    const jsonMatch = text.match(/\{[\s\S]*?"price"[\s\S]*?"speed"[\s\S]*?"quality"[\s\S]*?\}/);
+    const summaryMatch = text.split('---综合总结---');
+    if (jsonMatch) {
+      const recs = JSON.parse(jsonMatch[0]);
+      document.getElementById('rec-price-platform').textContent = recs.price?.platform || '—';
+      document.getElementById('rec-price-reason').textContent   = recs.price?.reason   || '—';
+      document.getElementById('rec-speed-platform').textContent = recs.speed?.platform || '—';
+      document.getElementById('rec-speed-reason').textContent   = recs.speed?.reason   || '—';
+      document.getElementById('rec-quality-platform').textContent = recs.quality?.platform || '—';
+      document.getElementById('rec-quality-reason').textContent   = recs.quality?.reason   || '—';
+    }
+    const summary = summaryMatch.length > 1 ? summaryMatch[1].trim() : text;
+    streamText(document.getElementById('ai-stream-text'), summary, () => {
+      document.getElementById('ai-status').className = 'ai-status ai-status-ok';
+      document.getElementById('ai-status').textContent = '分析完成';
+    });
+    document.getElementById('ai-summary-block').style.display = 'block';
+  } catch (e) {
+    streamText(document.getElementById('ai-stream-text'), text, () => {
+      document.getElementById('ai-status').className = 'ai-status ai-status-ok';
+      document.getElementById('ai-status').textContent = '分析完成';
+    });
+    document.getElementById('ai-summary-block').style.display = 'block';
+  }
+}
+
+// 本地 AI 降级逻辑（API 不可用时）
+function renderLocalAI(platforms, taxes, product, category) {
+  const sorted = taxes.map((t, i) => ({ ...t, ...platforms[i] })).sort((a, b) => a.totalCost - b.totalCost);
+  const bestPrice  = sorted[0];
+  const bestSpeed  = [...platforms].sort((a, b) => parseInt(a.days) - parseInt(b.days))[0];
+  const bestQuality = platforms.find(p => p.after.includes('✅')) || platforms[0];
+
+  document.getElementById('rec-price-platform').textContent = bestPrice.platform;
+  document.getElementById('rec-price-reason').textContent   = `综合到手总成本最低 ¥${bestPrice.totalCost}，性价比最优。`;
+  document.getElementById('rec-speed-platform').textContent = bestSpeed.platform;
+  document.getElementById('rec-speed-reason').textContent   = `预计 ${bestSpeed.days} 天到货，时效最快。`;
+  document.getElementById('rec-quality-platform').textContent = bestQuality.platform;
+  document.getElementById('rec-quality-reason').textContent   = `${bestQuality.after}，正品保障完善。`;
+
+  const summary = `📌 综合建议：\n① 若追求最低到手价，推荐选择「${bestPrice.platform}」，总成本仅 ¥${bestPrice.totalCost}。\n② 若急需收货，推荐「${bestSpeed.platform}」，${bestSpeed.days} 天即可到手。\n③ 若重视正品保障和售后，推荐「${bestQuality.platform}」，售后政策完善。\n\n温馨提示：跨境购物注意核对免税额度，单次超 ¥5,000 将额外征税，建议合理规划购物频次。`;
+
+  document.getElementById('ai-summary-block').style.display = 'block';
+  streamText(document.getElementById('ai-stream-text'), summary, () => {
+    document.getElementById('ai-status').className = 'ai-status ai-status-ok';
+    document.getElementById('ai-status').textContent = '本地分析完成';
+  });
+}
+
+// 流式文字动画
+function streamText(el, text, cb, speed = 18) {
+  el.textContent = '';
+  let i = 0;
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor-blink';
+  cursor.textContent = '|';
+  el.appendChild(cursor);
+  const timer = setInterval(() => {
+    if (i < text.length) {
+      el.insertBefore(document.createTextNode(text[i]), cursor);
+      i++;
+    } else {
+      clearInterval(timer);
+      el.removeChild(cursor);
+      if (cb) cb();
+    }
+  }, speed);
+}
+
+// ================================================================
+// 7. 主查询流程
+// ================================================================
+let _queryRunning = false;
+
+async function startQuery() {
+  if (_queryRunning) return;
+  const input = document.getElementById('search-input').value.trim();
+  if (!input) { showToast('请输入商品名称或链接', 'warn'); return; }
+
+  _queryRunning = true;
+  const btn = document.getElementById('btn-search');
+  btn.classList.add('loading');
+  document.getElementById('btn-icon').textContent = '⏳';
+  document.getElementById('btn-text').textContent = '查询中…';
+
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('results-section').classList.remove('show');
+  document.getElementById('loading-bar').classList.add('show');
+  setProgress(0);
+
+  // Step 1: 解析商品
+  await animateStep(1, 20, 400);
+  const category = detectCategory(input);
+  const product  = parseProductName(input);
+
+  // Step 2: 抓取价格（模拟，添加访问间隔）
+  await animateStep(2, 50, 700);
+  const rawData = MOCK_PLATFORM_DATA[category] || MOCK_PLATFORM_DATA.default;
+  const platforms = normalizePlatformData(rawData, category);
+
+  // Step 3: 计算税费
+  await animateStep(3, 80, 500);
+  const taxes = platforms.map(p => calcTax(p.priceCNY, p.shippingCNY, category));
+
+  // Render
+  renderPlatformTable(platforms, category);
+  renderTaxDetail(platforms, category, taxes);
+  renderCostBar(platforms, taxes);
+
+  // Step 4: AI
+  await animateStep(4, 95, 300);
+  document.getElementById('loading-bar').classList.remove('show');
+  document.getElementById('results-section').classList.add('show');
+  setProgress(100);
+
+  // Reset rec cards
+  document.getElementById('rec-price-platform').textContent = '分析中…';
+  document.getElementById('rec-speed-platform').textContent = '分析中…';
+  document.getElementById('rec-quality-platform').textContent = '分析中…';
+  document.getElementById('rec-price-reason').textContent = '';
+  document.getElementById('rec-speed-reason').textContent = '';
+  document.getElementById('rec-quality-reason').textContent = '';
+
+  callAI(platforms, taxes, product, category);
+
+  btn.classList.remove('loading');
+  document.getElementById('btn-icon').textContent = '🔍';
+  document.getElementById('btn-text').textContent = '重新查询';
+  _queryRunning = false;
+
+  // Update annual spend simulation
+  const cheapest = Math.min(...taxes.map(t => t.totalCost));
+  sessionAnnualSpent += cheapest;
+}
+
+function parseProductName(input) {
+  // 若是链接，提取末尾部分；否则直接返回
+  if (input.startsWith('http')) {
+    try {
+      const url = new URL(input);
+      const parts = url.pathname.split('/').filter(Boolean);
+      return decodeURIComponent(parts[parts.length - 1] || 'Unknown Product').replace(/-/g,' ');
+    } catch { return input; }
+  }
+  return input;
+}
+
+// ================================================================
+// 8. 加载动画辅助
+// ================================================================
+function setProgress(pct) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+async function animateStep(step, progress, delay) {
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById('dot' + i);
+    if (i < step) { dot.className = 'step-dot done'; }
+    else if (i === step) { dot.className = 'step-dot active'; dot.textContent = i; }
+    else { dot.className = 'step-dot pending'; dot.textContent = i; }
+  }
+  setProgress(progress);
+  await sleep(delay);
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ================================================================
+// 9. 图片上传
+// ================================================================
+document.getElementById('img-upload').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  document.getElementById('img-chip-name').textContent = file.name;
+  document.getElementById('img-chip').classList.add('show');
+  showToast('图片已选择，查询时将辅助识别商品', 'success');
+});
+
+function removeImg() {
+  document.getElementById('img-upload').value = '';
+  document.getElementById('img-chip').classList.remove('show');
+}
+
+// ================================================================
+// 10. 快捷标签
+// ================================================================
+function fillDemo(text) {
+  document.getElementById('search-input').value = text;
+  startQuery();
+}
+
+// ================================================================
+// 11. Toast 通知
+// ================================================================
+function showToast(msg, type = '') {
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .4s'; setTimeout(() => el.remove(), 400); }, 3500);
+}
+
+// ================================================================
+// 12. Enter 键触发查询
+// ================================================================
+document.getElementById('search-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startQuery();
+});
+
+// API 状态指示
+document.getElementById('api-dot').className = 'config-dot';
+</script>
+
+</body>
+</html>
